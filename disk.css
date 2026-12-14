@@ -1,0 +1,444 @@
+@media (max-width: 1380px) {
+    .topbar {
+        padding: 10px 18px;
+        gap: 12px;
+    }
+
+    .module-tab {
+        padding: 6px 10px;
+        font-size: 0.8rem;
+        gap: 6px;
+    }
+
+    .dropdown-trigger {
+        min-width: 215px;
+    }
+}
+
+.tables-ocultas #disco-input-section {
+    display: none;
+}
+
+/* Grid de parámetros numéricos del disco */
+.disk-params-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 12px;
+    padding: 12px 14px;
+    background-color: var(--bg-subtle);
+    border-bottom: 1px solid var(--border-hairline);
+}
+
+.disk-param-field {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.disk-param-field label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--ink-muted);
+}
+
+.disk-param-input-wrap {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.disk-param-input-wrap .input-mono {
+    width: 100%;
+    text-align: left;
+    padding: 7px 10px;
+    background-color: var(--bg-surface);
+}
+
+.disk-unit-tag {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--ink-muted);
+    white-space: nowrap;
+}
+
+/* Leyenda de gráfica de disco */
+.swatch-disk-line {
+    background-color: #DC2626;
+}
+
+.swatch-disk-jump {
+    background: repeating-linear-gradient(
+        90deg,
+        #1D4ED8 0,
+        #1D4ED8 4px,
+        transparent 4px,
+        transparent 7px
+    );
+    height: 4px;
+    width: 16px;
+    border-radius: 1px;
+}
+
+.swatch-disk-head {
+    background-color: #18181B;
+    border-radius: 50%;
+}
+
+/* Grid de tarjetas de algoritmos de disco */
+.disk-boards-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+    align-items: start;
+}
+
+.disk-boards-grid.single-mode {
+    grid-template-columns: minmax(0, 820px);
+    justify-content: center;
+}
+
+.disk-card {
+    background-color: var(--bg-subtle);
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-md);
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.disk-card.is-optimal {
+    border-color: var(--mem-used-bg);
+    box-shadow: 0 0 0 1px rgba(22, 163, 74, 0.28);
+}
+
+.disk-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border-hairline);
+}
+
+.disk-card-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.disk-card-title {
+    margin: 0;
+    font-size: 0.96rem;
+    font-weight: 700;
+    color: var(--ink-primary);
+}
+
+.disk-card-sub {
+    display: block;
+    font-size: 0.74rem;
+    color: var(--ink-muted);
+    font-weight: 500;
+}
+
+.disk-kpis {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.disk-kpi {
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 5px;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+    color: var(--ink-secondary);
+}
+
+.disk-kpi.kpi-time {
+    background-color: var(--accent-soft);
+    border-color: var(--accent-border);
+    color: var(--accent);
+}
+
+.disk-kpi.kpi-best {
+    background-color: #F0FDF4;
+    border-color: #BBF7D0;
+    color: #15803D;
+}
+
+/* Lienzo SVG estilo papel técnico / cuadrícula de examen */
+.disk-chart-frame {
+    background-color: #FFFFFF;
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-sm);
+    padding: 10px 10px 6px;
+    overflow-x: auto;
+}
+
+.disk-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    min-width: 440px;
+}
+
+/* Fórmulas de desplazamiento y tiempo de acceso debajo de cada gráfico */
+.disk-math-box {
+    background-color: var(--bg-surface);
+    border: 1px solid #E7E5DC;
+    border-radius: 6px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--ink-primary);
+    line-height: 1.45;
+}
+
+.disk-math-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px;
+    word-break: break-word;
+}
+
+.disk-math-label {
+    font-weight: 700;
+    color: var(--ink-secondary);
+    margin-right: 4px;
+}
+
+.disk-math-result {
+    font-weight: 700;
+    color: var(--accent);
+}
+
+.disk-math-time {
+    font-weight: 700;
+    color: #15803D;
+}
+
+.disk-jump-badge {
+    display: inline-block;
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: #1D4ED8;
+    background-color: #EFF6FF;
+    border: 1px solid #BFDBFE;
+    padding: 0 5px;
+    border-radius: 4px;
+}
+
+/* Tira compacta de secuencia visitada */
+.disk-order-strip {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--ink-muted);
+}
+
+.disk-order-chip {
+    padding: 1px 6px;
+    border-radius: 4px;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+    color: var(--ink-primary);
+    font-weight: 600;
+}
+
+.disk-order-chip.is-head {
+    background-color: var(--ink-primary);
+    border-color: var(--ink-primary);
+    color: #FFFFFF;
+}
+
+.disk-order-chip.is-edge {
+    background-color: #FEF3C7;
+    border-color: #FDE68A;
+    color: #92400E;
+}
+
+.disk-order-chip.is-return {
+    background-color: #EFF6FF;
+    border-color: #BFDBFE;
+    color: #1D4ED8;
+}
+
+/* Responsive */
+@media (max-width: 1180px) {
+    .disk-boards-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .disk-params-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 640px) {
+    .disk-params-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Leyenda de lotes coloreados para SCAN-N */
+.disk-batches-legend {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.disk-batch-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 9px;
+    border-radius: 5px;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+    border-left-width: 3px;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--ink-secondary);
+}
+
+.disk-batch-pill strong {
+    font-weight: 700;
+}
+
+.disk-batch-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+
+/* Modo SCAN-N: 3 parámetros (Total, Cabezal, ms/pista) */
+.disk-params-grid.is-scann-mode {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+/* Separador de sección dentro del dropdown de algoritmos */
+.dropdown-divider {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 6px 6px 4px;
+    padding-top: 6px;
+    border-top: 1px dashed var(--border-hairline);
+    pointer-events: none;
+    user-select: none;
+}
+
+.dropdown-divider span {
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--ink-muted);
+}
+
+/* Editor independiente de lotes t1, t2, ..., tn para SCAN-N */
+.disk-batches-wrap {
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.disk-batches-editor {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.disk-batch-row {
+    display: grid;
+    grid-template-columns: 54px 1fr auto 30px;
+    align-items: center;
+    gap: 8px;
+}
+
+.disk-batch-tag {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 36px;
+    border-radius: var(--radius-sm);
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    font-weight: 700;
+    border: 1px solid var(--border-hairline);
+    border-left-width: 4px;
+    background-color: var(--bg-subtle);
+    user-select: none;
+}
+
+.disk-batch-input {
+    width: 100%;
+    height: 36px;
+    padding: 0 12px;
+    font-family: var(--font-mono);
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--ink-primary);
+    background-color: var(--bg-subtle);
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-sm);
+    outline: none;
+    transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.disk-batch-input:focus {
+    background-color: var(--bg-surface);
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
+}
+
+.disk-batch-count {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--ink-muted);
+    min-width: 46px;
+    text-align: right;
+    white-space: nowrap;
+}
+
+@media (max-width: 1180px) {
+    .disk-params-grid.is-scann-mode {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 640px) {
+    .disk-params-grid.is-scann-mode {
+        grid-template-columns: 1fr;
+    }
+
+    .disk-batch-row {
+        grid-template-columns: 46px 1fr 28px;
+    }
+
+    .disk-batch-count {
+        display: none;
+    }
+}

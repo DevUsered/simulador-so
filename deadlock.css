@@ -1,0 +1,393 @@
+.topbar {
+    flex-wrap: wrap;
+    row-gap: 10px;
+}
+
+.module-switcher {
+    flex-wrap: wrap;
+}
+
+.module-tab {
+    padding: 6px 11px;
+    font-size: 0.81rem;
+    gap: 6px;
+}
+
+.tables-ocultas #blq-input-banquero,
+.tables-ocultas #blq-input-grafo {
+    display: none !important;
+}
+
+/* Contenedor de matrices de entrada en Banquero y Grafo */
+.blq-input-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.blq-matrix-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    align-items: start;
+}
+
+.blq-compact-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 10px 14px;
+    background-color: var(--bg-subtle);
+    border-bottom: 1px solid var(--border-hairline);
+}
+
+.blq-dim-controls {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.blq-dim-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 6px;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+    border-radius: 6px;
+}
+
+.blq-dim-label {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--ink-secondary);
+    padding: 0 4px;
+}
+
+/* Etiquetas de estado (Atendido / Elegible / Espera / Bloqueado) */
+.blq-pill {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    white-space: nowrap;
+}
+
+.blq-pill.ok {
+    background-color: #DCFCE7;
+    color: #15803D;
+    border: 1px solid #86EFAC;
+}
+
+.blq-pill.ready {
+    background-color: var(--accent-soft);
+    color: var(--accent);
+    border: 1px solid var(--accent-border);
+}
+
+.blq-pill.wait {
+    background-color: var(--bg-canvas);
+    color: var(--ink-muted);
+    border: 1px solid var(--border-hairline);
+}
+
+.blq-pill.err {
+    background-color: #FEE2E2;
+    color: #B91C1C;
+    border: 1px solid #FCA5A5;
+}
+
+/* Tira de vector Disponible */
+.blq-disp-strip {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 10px;
+    padding: 10px 14px;
+    margin-bottom: 14px;
+    background-color: var(--bg-subtle);
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-sm);
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+}
+
+.blq-disp-label {
+    font-weight: 700;
+    color: var(--ink-primary);
+}
+
+.blq-disp-chip {
+    padding: 2px 9px;
+    border-radius: 5px;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--accent-border);
+    color: var(--accent);
+    font-weight: 700;
+}
+
+.blq-disp-meta {
+    margin-left: auto;
+    font-size: 0.74rem;
+    color: var(--ink-muted);
+}
+
+/* Resaltado de filas en Matriz de Necesidad */
+.stats-table tbody tr.blq-row-done td {
+    background-color: #F0FDF4;
+    color: #15803D;
+}
+
+.stats-table tbody tr.blq-row-current td {
+    background-color: #DCFCE7;
+    color: #14532D;
+    font-weight: 700;
+}
+
+.stats-table tbody tr.blq-row-ready td {
+    background-color: #EFF6FF;
+}
+
+.stats-table tbody tr.blq-row-blocked td {
+    background-color: #FEF2F2;
+    color: #991B1B;
+}
+
+/* Desarrollo paso a paso del Banquero (estilo hoja contable / libro) */
+.banker-steps-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+    gap: 14px;
+    margin-top: 16px;
+}
+
+.banker-step-card {
+    background-color: var(--bg-subtle);
+    border: 1px solid var(--border-hairline);
+    border-left: 4px solid var(--mem-used-bg);
+    border-radius: var(--radius-md);
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.banker-step-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.banker-step-title {
+    flex: 1;
+    font-size: 0.86rem;
+    color: var(--ink-primary);
+}
+
+.banker-ledger {
+    background-color: var(--bg-surface);
+    border: 1px solid #E7E5DC;
+    border-radius: 6px;
+    padding: 8px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+}
+
+.ledger-row {
+    display: grid;
+    grid-template-columns: 1fr 18px auto;
+    align-items: center;
+    gap: 8px;
+    color: var(--ink-secondary);
+}
+
+.ledger-op {
+    text-align: center;
+    font-weight: 700;
+}
+
+.ledger-vec {
+    font-weight: 700;
+    color: var(--ink-primary);
+    text-align: right;
+    white-space: nowrap;
+}
+
+.ledger-sub .ledger-op,
+.ledger-sub .ledger-vec {
+    color: #DC2626;
+}
+
+.ledger-mid {
+    padding-top: 3px;
+    border-top: 1px dashed var(--border-hairline);
+}
+
+.ledger-add .ledger-op,
+.ledger-add .ledger-vec {
+    color: #16A34A;
+}
+
+.ledger-total {
+    padding-top: 4px;
+    margin-top: 2px;
+    border-top: 1.5px solid var(--border-ink);
+    font-weight: 700;
+    color: var(--ink-primary);
+}
+
+.ledger-total .ledger-vec {
+    color: var(--accent);
+}
+
+/* Tarjeta de estado inseguro / veredicto rojo */
+.blq-unsafe-card {
+    grid-column: 1 / -1;
+    padding: 16px 18px;
+    border-radius: var(--radius-md);
+    background-color: #FEF2F2;
+    border: 1px solid #FCA5A5;
+    border-left: 4px solid #DC2626;
+    color: #991B1B;
+    font-size: 0.88rem;
+}
+
+.blq-unsafe-card p {
+    margin: 6px 0 0;
+}
+
+.verdict-banner.verdict-danger {
+    background-color: #FEF2F2;
+    border-color: #FECACA;
+    color: #991B1B;
+}
+
+.verdict-banner.verdict-danger strong {
+    color: #DC2626;
+}
+
+.verdict-banner code {
+    font-family: var(--font-mono);
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 4px;
+    background-color: rgba(255, 255, 255, 0.75);
+}
+
+/* ==========================================================================
+   4.2 GRAFOS DE ASIGNACIÓN DE RECURSOS (RAG)
+   ========================================================================== */
+.rag-steps-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(460px, 1fr));
+    gap: 16px;
+}
+
+.rag-step-card {
+    background-color: var(--bg-subtle);
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-md);
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.rag-step-card.is-deadlock {
+    border-color: #DC2626;
+    box-shadow: 0 0 0 1px rgba(220, 38, 38, 0.25);
+}
+
+.rag-step-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border-hairline);
+}
+
+.rag-step-title-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.rag-step-title {
+    margin: 0;
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: var(--ink-primary);
+}
+
+.rag-step-msg {
+    display: block;
+    font-size: 0.76rem;
+    color: var(--ink-muted);
+}
+
+.rag-svg-wrap {
+    background-color: #FFFFFF;
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-sm);
+    padding: 8px;
+    overflow-x: auto;
+}
+
+.rag-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    min-width: 420px;
+}
+
+.swatch-rag-asig {
+    background-color: #15803D;
+    height: 3px;
+    width: 16px;
+    border-radius: 1px;
+}
+
+.swatch-rag-req {
+    background: repeating-linear-gradient(
+        90deg,
+        #1D4ED8 0,
+        #1D4ED8 4px,
+        transparent 4px,
+        transparent 7px
+    );
+    height: 3px;
+    width: 16px;
+    border-radius: 1px;
+}
+
+.swatch-rag-dead {
+    background-color: #DC2626;
+    height: 3px;
+    width: 16px;
+    border-radius: 1px;
+}
+
+@media (max-width: 960px) {
+    .blq-matrix-grid,
+    .banker-steps-grid,
+    .rag-steps-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .blq-disp-meta {
+        margin-left: 0;
+    }
+}
