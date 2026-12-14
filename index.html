@@ -3,71 +3,440 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Simulador de Algoritmos SO</title>
-    
+    <title>CraftOS Lab — Simulador de Núcleo y E/S</title>
+
     <link rel="icon" type="image/png" href="./src/assets/perfil_logo.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-    
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+
     <link rel="stylesheet" href="./style.css">
+    <link rel="stylesheet" href="./disk.css">
+    <link rel="stylesheet" href="./deadlock.css">
 </head>
 <body>
-    <!-- Fondo animado para el efecto cristal -->
-    <div class="glass-bg">
-        <div class="blob blob-celeste"></div>
-        <div class="blob blob-plomo"></div>
-        <div class="blob blob-blanco"></div>
-    </div>
-
-    <header class="topbar glass-panel">
-        <div class="header-brand">
-            <h1 class="header-title">SO <span>Simulador</span></h1>
-            <span class="header-subtitle">Planificación de Procesos</span>
+    <header class="topbar">
+        <div class="header-left">
+            <div class="brand-mark" aria-hidden="true">
+                <span>AC</span>
+            </div>
+            <div class="header-brand">
+                <h1 class="header-title">CraftOS Lab</h1>
+                <span class="header-subtitle" id="subtitulo-modulo">Planificación de Procesos</span>
+            </div>
         </div>
-        
+
+        <!-- Selector principal de temas (orden por capítulos del libro) -->
+        <nav class="module-switcher" role="tablist" aria-label="Módulos de CraftOS Lab">
+            <button type="button" class="module-tab active" data-module="procesos" role="tab" aria-selected="true">
+                <span class="tab-index">01</span>
+                <span class="tab-label">Procesos</span>
+            </button>
+            <button type="button" class="module-tab" data-module="bloqueos" role="tab" aria-selected="false">
+                <span class="tab-index">02</span>
+                <span class="tab-label">Bloqueos</span>
+            </button>
+            <button type="button" class="module-tab" data-module="memoria" role="tab" aria-selected="false">
+                <span class="tab-index">03</span>
+                <span class="tab-label">Colocación</span>
+            </button>
+            <button type="button" class="module-tab" data-module="direccionamiento" role="tab" aria-selected="false">
+                <span class="tab-index">04</span>
+                <span class="tab-label">Direccionamiento</span>
+            </button>
+            <button type="button" class="module-tab" data-module="sustitucion" role="tab" aria-selected="false">
+                <span class="tab-index">05</span>
+                <span class="tab-label">Sustitución</span>
+            </button>
+            <button type="button" class="module-tab" data-module="disco" role="tab" aria-selected="false">
+                <span class="tab-index">06</span>
+                <span class="tab-label">Discos</span>
+            </button>
+        </nav>
+
         <div class="header-actions">
-            <!-- ✨ SELECTOR DE ALGORITMO PREMIUM ✨ -->
-            <div class="custom-select-wrapper">
-                <label for="algoritmo">Algoritmo:</label>
-                <div class="select-box">
-                    <select id="algoritmo" class="select-clean">
-                        <option value="FCFS">FCFS (First-Come, First-Served)</option>
-                        <option value="SJF">SJF (Shortest Job First)</option>
-                        <option value="RR">Round Robin</option>
-                        <option value="PR">Prioridades (No apropiativo)</option>
-                        <option value="MLQ">Colas Múltiples (MLFQ)</option>
+            <!-- Selector personalizado para PROCESOS -->
+            <div class="algo-control" id="selector-procesos-wrap">
+                <span class="control-kicker">ALGORITMO</span>
+                <div class="custom-dropdown" id="dropdown-procesos" data-target-select="algoritmo">
+                    <button type="button" class="dropdown-trigger" aria-haspopup="listbox" aria-expanded="false">
+                        <span class="trigger-badge">FCFS</span>
+                        <span class="trigger-text">First-Come, First-Served</span>
+                        <svg class="trigger-chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M5 7.5L10 12.5L15 7.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </button>
+                    <ul class="dropdown-menu" role="listbox">
+                        <li class="dropdown-option selected" data-value="FCFS" data-badge="FCFS" data-label="First-Come, First-Served" role="option">
+                            <span class="opt-badge">FCFS</span>
+                            <div class="opt-meta">
+                                <strong>First-Come, First-Served</strong>
+                                <small>Orden estricto de llegada</small>
+                            </div>
+                        </li>
+                        <li class="dropdown-option" data-value="SJF" data-badge="SJF" data-label="Shortest Job First" role="option">
+                            <span class="opt-badge">SJF</span>
+                            <div class="opt-meta">
+                                <strong>Shortest Job First</strong>
+                                <small>Menor tiempo de ejecución</small>
+                            </div>
+                        </li>
+                        <li class="dropdown-option" data-value="RR" data-badge="RR" data-label="Round Robin" role="option">
+                            <span class="opt-badge">RR</span>
+                            <div class="opt-meta">
+                                <strong>Round Robin</strong>
+                                <small>Turnos circulares por Quantum</small>
+                            </div>
+                        </li>
+                        <li class="dropdown-option" data-value="PR" data-badge="PRIO" data-label="Prioridades" role="option">
+                            <span class="opt-badge">PRIO</span>
+                            <div class="opt-meta">
+                                <strong>Prioridades (No apropiativo)</strong>
+                                <small>Mayor prioridad primero</small>
+                            </div>
+                        </li>
+                        <li class="dropdown-option" data-value="MLQ" data-badge="MLFQ" data-label="Colas Múltiples" role="option">
+                            <span class="opt-badge">MLFQ</span>
+                            <div class="opt-meta">
+                                <strong>Colas Múltiples (MLFQ)</strong>
+                                <small>Niveles de quantum + FCFS final</small>
+                            </div>
+                        </li>
+                    </ul>
+                    <select id="algoritmo" class="sr-only" aria-hidden="true" tabindex="-1">
+                        <option value="FCFS" selected>FCFS</option>
+                        <option value="SJF">SJF</option>
+                        <option value="RR">RR</option>
+                        <option value="PR">PR</option>
+                        <option value="MLQ">MLQ</option>
                     </select>
-                    <!-- Flecha SVG que gira -->
-                    <svg class="select-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
                 </div>
             </div>
-            
-            <button id="btn-toggle" class="btn-expandir" title="Ampliar Vista">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/>
+
+            <!-- Selector personalizado para BLOQUEOS IRREVERSIBLES (Cap. 4) -->
+            <div class="algo-control" id="selector-bloqueos-wrap" style="display: none;">
+                <span class="control-kicker">TÉCNICA</span>
+                <div class="custom-dropdown" id="dropdown-bloqueos" data-target-select="tecnica-bloqueos">
+                    <button type="button" class="dropdown-trigger" aria-haspopup="listbox" aria-expanded="false">
+                        <span class="trigger-badge">BANQ</span>
+                        <span class="trigger-text">4.1 Evasión (Banquero)</span>
+                        <svg class="trigger-chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M5 7.5L10 12.5L15 7.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </button>
+                    <ul class="dropdown-menu" role="listbox">
+                        <li class="dropdown-option selected" data-value="BANQUERO" data-badge="BANQ" data-label="4.1 Evasión (Banquero)" role="option">
+                            <span class="opt-badge">BANQ</span>
+                            <div class="opt-meta">
+                                <strong>4.1 Evasión de Bloqueos</strong>
+                                <small>Algoritmo del Banquero (Estado Seguro)</small>
+                            </div>
+                        </li>
+                        <li class="dropdown-option" data-value="GRAFO" data-badge="RAG" data-label="4.2 Detección (Grafos)" role="option">
+                            <span class="opt-badge">RAG</span>
+                            <div class="opt-meta">
+                                <strong>4.2 Detección de Bloqueos</strong>
+                                <small>Reducción de Grafos de Recursos</small>
+                            </div>
+                        </li>
+                    </ul>
+                    <select id="tecnica-bloqueos" class="sr-only" aria-hidden="true" tabindex="-1">
+                        <option value="BANQUERO" selected>BANQUERO</option>
+                        <option value="GRAFO">GRAFO</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Selector personalizado para COLOCACIÓN DE MEMORIA -->
+            <div class="algo-control" id="selector-memoria-wrap" style="display: none;">
+                <span class="control-kicker">ESTRATEGIA</span>
+                <div class="custom-dropdown" id="dropdown-memoria" data-target-select="algoritmo-memoria">
+                    <button type="button" class="dropdown-trigger" aria-haspopup="listbox" aria-expanded="false">
+                        <span class="trigger-badge">ALL</span>
+                        <span class="trigger-text">Comparar los 4 Algoritmos</span>
+                        <svg class="trigger-chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M5 7.5L10 12.5L15 7.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </button>
+                    <ul class="dropdown-menu" role="listbox">
+                        <li class="dropdown-option selected" data-value="ALL" data-badge="ALL" data-label="Comparar los 4 Algoritmos" role="option">
+                            <span class="opt-badge">ALL</span>
+                            <div class="opt-meta">
+                                <strong>Comparar los 4 Algoritmos</strong>
+                                <small>Vista paralela y veredicto óptimo</small>
+                            </div>
+                        </li>
+                        <li class="dropdown-option" data-value="FF" data-badge="FF" data-label="First Fit (Primer Ajuste)" role="option">
+                            <span class="opt-badge">FF</span>
+                            <div class="opt-meta">
+                                <strong>First Fit</strong>
+                                <small>Primer hueco libre suficiente</small>
+                            </div>
+                        </li>
+                        <li class="dropdown-option" data-value="NF" data-badge="NF" data-label="Next Fit (Siguiente Ajuste)" role="option">
+                            <span class="opt-badge">NF</span>
+                            <div class="opt-meta">
+                                <strong>Next Fit</strong>
+                                <small>Continúa desde la última asignación</small>
+                            </div>
+                        </li>
+                        <li class="dropdown-option" data-value="BF" data-badge="BF" data-label="Best Fit (Mejor Ajuste)" role="option">
+                            <span class="opt-badge">BF</span>
+                            <div class="opt-meta">
+                                <strong>Best Fit</strong>
+                                <small>Hueco suficiente de menor tamaño</small>
+                            </div>
+                        </li>
+                        <li class="dropdown-option" data-value="WF" data-badge="WF" data-label="Worst Fit (Peor Ajuste)" role="option">
+                            <span class="opt-badge">WF</span>
+                            <div class="opt-meta">
+                                <strong>Worst Fit</strong>
+                                <small>Hueco disponible de mayor tamaño</small>
+                            </div>
+                        </li>
+                    </ul>
+                    <select id="algoritmo-memoria" class="sr-only" aria-hidden="true" tabindex="-1">
+                        <option value="ALL" selected>ALL</option>
+                        <option value="FF">FF</option>
+                        <option value="NF">NF</option>
+                        <option value="BF">BF</option>
+                        <option value="WF">WF</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Selector personalizado para DIRECCIONAMIENTO (5.2, 5.3, 5.4) -->
+            <div class="algo-control" id="selector-dir-wrap" style="display: none;">
+                <span class="control-kicker">TÉCNICA</span>
+                <div class="custom-dropdown" id="dropdown-dir" data-target-select="tecnica-dir">
+                    <button type="button" class="dropdown-trigger" aria-haspopup="listbox" aria-expanded="false">
+                        <span class="trigger-badge">PAG</span>
+                        <span class="trigger-text">Paginación de Memoria</span>
+                        <svg class="trigger-chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M5 7.5L10 12.5L15 7.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </button>
+                    <ul class="dropdown-menu" role="listbox">
+                        <li class="dropdown-option selected" data-value="PAG" data-badge="PAG" data-label="Paginación de Memoria" role="option">
+                            <span class="opt-badge">PAG</span>
+                            <div class="opt-meta">
+                                <strong>5.2 Paginación de Memoria</strong>
+                                <small>Tabla de páginas y tamaño de página</small>
+                            </div>
+                        </li>
+                        <li class="dropdown-option" data-value="SEG" data-badge="SEG" data-label="Segmentación de Memoria" role="option">
+                            <span class="opt-badge">SEG</span>
+                            <div class="opt-meta">
+                                <strong>5.3 Segmentación de Memoria</strong>
+                                <small>Tabla de segmentos (Base y Longitud)</small>
+                            </div>
+                        </li>
+                        <li class="dropdown-option" data-value="PAGSEG" data-badge="P+S" data-label="Segmentación Paginada" role="option">
+                            <span class="opt-badge">P+S</span>
+                            <div class="opt-meta">
+                                <strong>5.4 Paginación - Segmentación</strong>
+                                <small>Segmentación paginada en dos niveles</small>
+                            </div>
+                        </li>
+                    </ul>
+                    <select id="tecnica-dir" class="sr-only" aria-hidden="true" tabindex="-1">
+                        <option value="PAG" selected>PAG</option>
+                        <option value="SEG">SEG</option>
+                        <option value="PAGSEG">PAGSEG</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Selector personalizado para SUSTITUCIÓN DE MEMORIA (5.5) -->
+            <div class="algo-control" id="selector-sust-wrap" style="display: none;">
+                <span class="control-kicker">ALGORITMO</span>
+                <div class="custom-dropdown" id="dropdown-sust" data-target-select="algoritmo-sust">
+                    <button type="button" class="dropdown-trigger" aria-haspopup="listbox" aria-expanded="false">
+                        <span class="trigger-badge">ALL</span>
+                        <span class="trigger-text">Comparar los 6 Algoritmos</span>
+                        <svg class="trigger-chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M5 7.5L10 12.5L15 7.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </button>
+                    <ul class="dropdown-menu" role="listbox">
+                        <li class="dropdown-option selected" data-value="ALL" data-badge="ALL" data-label="Comparar los 6 Algoritmos" role="option">
+                            <span class="opt-badge">ALL</span>
+                            <div class="opt-meta">
+                                <strong>Comparar los 6 Algoritmos</strong>
+                                <small>FIFO, Óptimo, LRU, LFU, Reloj y NUR</small>
+                            </div>
+                        </li>
+                        <li class="dropdown-option" data-value="FIFO" data-badge="FIFO" data-label="FIFO (Primero en Entrar)" role="option">
+                            <span class="opt-badge">FIFO</span>
+                            <div class="opt-meta">
+                                <strong>FIFO (First-In, First-Out)</strong>
+                                <small>Reemplaza la página más antigua</small>
+                            </div>
+                        </li>
+                        <li class="dropdown-option" data-value="OPT" data-badge="OPT" data-label="Óptimo (Belady)" role="option">
+                            <span class="opt-badge">OPT</span>
+                            <div class="opt-meta">
+                                <strong>Óptimo</strong>
+                                <small>Reemplaza la de uso futuro más lejano</small>
+                            </div>
+                        </li>
+                        <li class="dropdown-option" data-value="LRU" data-badge="LRU" data-label="LRU (Último Recientemente Usado)" role="option">
+                            <span class="opt-badge">LRU</span>
+                            <div class="opt-meta">
+                                <strong>LRU (Least Recently Used)</strong>
+                                <small>Reemplaza la menos reciente (pila)</small>
+                            </div>
+                        </li>
+                        <li class="dropdown-option" data-value="LFU" data-badge="LFU" data-label="LFU (Menos Frecuentemente Usado)" role="option">
+                            <span class="opt-badge">LFU</span>
+                            <div class="opt-meta">
+                                <strong>LFU (Least Frequently Used)</strong>
+                                <small>Menor frecuencia con desempate FIFO</small>
+                            </div>
+                        </li>
+                        <li class="dropdown-option" data-value="CLOCK" data-badge="REL" data-label="Reloj (Segunda Oportunidad)" role="option">
+                            <span class="opt-badge">REL</span>
+                            <div class="opt-meta">
+                                <strong>Reloj (Clock)</strong>
+                                <small>Puntero circular y bit de referencia R</small>
+                            </div>
+                        </li>
+                        <li class="dropdown-option" data-value="NUR" data-badge="NUR" data-label="NUR (No Usado Recientemente)" role="option">
+                            <span class="opt-badge">NUR</span>
+                            <div class="opt-meta">
+                                <strong>NUR (Not Used Recently)</strong>
+                                <small>Clases R/M, modificación (*) y reset (/)</small>
+                            </div>
+                        </li>
+                    </ul>
+                    <select id="algoritmo-sust" class="sr-only" aria-hidden="true" tabindex="-1">
+                        <option value="ALL" selected>ALL</option>
+                        <option value="FIFO">FIFO</option>
+                        <option value="OPT">OPT</option>
+                        <option value="LRU">LRU</option>
+                        <option value="LFU">LFU</option>
+                        <option value="CLOCK">CLOCK</option>
+                        <option value="NUR">NUR</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Selector personalizado para PLANIFICACIÓN DE DISCOS (7.1) -->
+            <div class="algo-control" id="selector-disco-wrap" style="display: none;">
+                <span class="control-kicker">ALGORITMO</span>
+                <div class="custom-dropdown" id="dropdown-disco" data-target-select="algoritmo-disco">
+                    <button type="button" class="dropdown-trigger" aria-haspopup="listbox" aria-expanded="false">
+                        <span class="trigger-badge">ALL</span>
+                        <span class="trigger-text">Comparar los 6 Algoritmos</span>
+                        <svg class="trigger-chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M5 7.5L10 12.5L15 7.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </button>
+                    <ul class="dropdown-menu" role="listbox">
+                        <li class="dropdown-option selected" data-value="ALL" data-badge="ALL" data-label="Comparar los 6 Algoritmos" role="option">
+                            <span class="opt-badge">ALL</span>
+                            <div class="opt-meta">
+                                <strong>Comparar los 6 Algoritmos</strong>
+                                <small>FCFS, SSTF, SCAN, C-SCAN, LOOK y C-LOOK</small>
+                            </div>
+                        </li>
+                        <li class="dropdown-option" data-value="FCFS" data-badge="FCFS" data-label="FCFS (Orden de Llegada)" role="option">
+                            <span class="opt-badge">FCFS</span>
+                            <div class="opt-meta">
+                                <strong>FCFS (First-Come, First-Served)</strong>
+                                <small>Atiende las pistas en orden de llegada</small>
+                            </div>
+                        </li>
+                        <li class="dropdown-option" data-value="SSTF" data-badge="SSTF" data-label="SSTF (Búsqueda Más Corta)" role="option">
+                            <span class="opt-badge">SSTF</span>
+                            <div class="opt-meta">
+                                <strong>SSTF (Shortest Seek Time First)</strong>
+                                <small>Siempre va a la pista más cercana</small>
+                            </div>
+                        </li>
+                        <li class="dropdown-option" data-value="SCAN" data-badge="SCAN" data-label="SCAN (Elevador)" role="option">
+                            <span class="opt-badge">SCAN</span>
+                            <div class="opt-meta">
+                                <strong>SCAN (Algoritmo del Elevador)</strong>
+                                <small>Llega hasta el extremo y regresa</small>
+                            </div>
+                        </li>
+                        <li class="dropdown-option" data-value="CSCAN" data-badge="CSCN" data-label="C-SCAN (Circular SCAN)" role="option">
+                            <span class="opt-badge">CSCN</span>
+                            <div class="opt-meta">
+                                <strong>C-SCAN (Circular SCAN)</strong>
+                                <small>Llega al extremo y retorna rápido al otro</small>
+                            </div>
+                        </li>
+                        <li class="dropdown-option" data-value="LOOK" data-badge="LOOK" data-label="LOOK" role="option">
+                            <span class="opt-badge">LOOK</span>
+                            <div class="opt-meta">
+                                <strong>LOOK</strong>
+                                <small>Invierte sentido en la última petición</small>
+                            </div>
+                        </li>
+                        <li class="dropdown-option" data-value="CLOOK" data-badge="CLOK" data-label="C-LOOK (Circular LOOK)" role="option">
+                            <span class="opt-badge">CLOK</span>
+                            <div class="opt-meta">
+                                <strong>C-LOOK (Circular LOOK)</strong>
+                                <small>Diferencia 0 en el salto + tiempo de retorno propio</small>
+                            </div>
+                        </li>
+                        <li class="dropdown-divider" role="separator"><span>Modo independiente por lotes</span></li>
+                        <li class="dropdown-option" data-value="SCANN" data-badge="SC-N" data-label="SCAN-N (Lotes t1..tn)" role="option">
+                            <span class="opt-badge">SC-N</span>
+                            <div class="opt-meta">
+                                <strong>SCAN-N (Lotes t1, t2, ..., tn)</strong>
+                                <small>Define tus propios lotes aparte, sin mezclar los otros 6</small>
+                            </div>
+                        </li>
+                    </ul>
+                    <select id="algoritmo-disco" class="sr-only" aria-hidden="true" tabindex="-1">
+                        <option value="ALL" selected>ALL</option>
+                        <option value="FCFS">FCFS</option>
+                        <option value="SSTF">SSTF</option>
+                        <option value="SCAN">SCAN</option>
+                        <option value="CSCAN">CSCAN</option>
+                        <option value="LOOK">LOOK</option>
+                        <option value="CLOOK">CLOOK</option>
+                        <option value="SCANN">SCANN</option>
+                    </select>
+                </div>
+            </div>
+
+            <button id="btn-toggle" class="btn-icon-text" title="Ocultar o mostrar panel de datos">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+                    <line x1="9" y1="3" x2="9" y2="21"></line>
                 </svg>
-                <span>Vista Full</span>
+                <span>Ampliar Vista</span>
             </button>
         </div>
     </header>
 
-    <main class="layout-main">
+    <!-- ================================================================ -->
+    <!-- MÓDULO 01: GESTIÓN DE PROCESOS                                   -->
+    <!-- ================================================================ -->
+    <main class="layout-main" id="vista-procesos">
         <aside class="sidebar">
-            <div class="card-panel glass-panel">
-                <div class="form-row">
-                    <label for="num-procesos">Procesos</label>
-                    <input type="number" id="num-procesos" value="5" min="1" max="15" class="input-clean">
+            <div class="panel">
+                <div class="panel-header">
+                    <span class="panel-title">Parámetros CPU</span>
                 </div>
-                
-                <div class="form-row">
-                    <label for="ctxt">Cambio de Contexto</label>
-                    <input type="number" id="ctxt" value="2" min="0" class="input-clean">
+                <div class="panel-body">
+                    <div class="form-row">
+                        <label for="num-procesos">Cantidad de Procesos</label>
+                        <input type="number" id="num-procesos" value="5" min="1" max="15" class="input-mono">
+                    </div>
+                    <div class="form-row">
+                        <label for="ctxt">Cambio de Contexto</label>
+                        <input type="number" id="ctxt" value="2" min="0" class="input-mono">
+                    </div>
                 </div>
             </div>
 
-            <div class="card-panel glass-panel panel-tabla">
-                <table id="tabla-entradas">
+            <div class="panel panel-flush">
+                <table id="tabla-entradas" class="data-table">
                     <thead>
                         <tr>
                             <th>Proc</th>
@@ -76,69 +445,76 @@
                             <th class="col-prio" style="display: none;">Prio</th>
                         </tr>
                     </thead>
-                    <tbody>
-                        <!-- Generado dinámicamente -->
-                    </tbody>
+                    <tbody></tbody>
                 </table>
             </div>
 
-            <div class="card-panel glass-panel" id="panel-dinamico">
-                <div class="form-group" id="contenedor-quantum" style="display: none;">
-                    <label for="quantum">Quantum General (Q)</label>
-                    <input type="number" id="quantum" value="2" min="1" class="input-clean">
-                </div>
-                
-                <div id="contenedor-mlq" style="display: none;">
-                    <div class="form-row">
-                        <label for="num-colas-mlq" class="label-highlight">N° Colas (MLQ)</label>
-                        <input type="number" id="num-colas-mlq" value="3" min="2" max="6" class="input-clean">
+            <div class="panel" id="panel-dinamico" style="display: none;">
+                <div class="panel-body">
+                    <div class="form-row" id="contenedor-quantum" style="display: none;">
+                        <label for="quantum">Quantum (Q)</label>
+                        <input type="number" id="quantum" value="2" min="1" class="input-mono">
                     </div>
-                    <div class="divider"></div>
-                    <label class="label-small">Asignación de Quantums</label>
-                    <div id="mlq-quantums-container" class="mlq-grid">
-                        <!-- Generado dinámicamente -->
+
+                    <div id="contenedor-mlq" style="display: none;">
+                        <div class="form-row">
+                            <label for="num-colas-mlq">N° Colas (MLFQ)</label>
+                            <input type="number" id="num-colas-mlq" value="3" min="2" max="6" class="input-mono">
+                        </div>
+                        <div class="divider"></div>
+                        <span class="field-caption">Asignación de Quantums</span>
+                        <div id="mlq-quantums-container" class="mlq-grid"></div>
                     </div>
                 </div>
             </div>
 
-            <div class="card-panel glass-panel debug-panel">
-                <label class="checkbox-wrapper">
+            <div class="panel panel-compact">
+                <label class="toggle-row">
                     <input type="checkbox" id="modo-debug">
-                    <span class="checkbox-custom"></span>
-                    <span class="checkbox-label">Modo Paso a Paso</span>
+                    <span class="toggle-track"><span class="toggle-thumb"></span></span>
+                    <span class="toggle-label">Modo Paso a Paso</span>
                 </label>
             </div>
-            
-            <button id="btn-simular" class="btn-primary glass-btn">
-                Ejecutar Simulación
+
+            <button id="btn-simular" class="btn-execute">
+                <span>Ejecutar Simulación</span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>
             </button>
         </aside>
 
         <section class="content-area">
-            <div class="card-result glass-panel">
-                <div class="result-header">
-                    <h3>Diagrama de Gantt</h3>
+            <div class="panel panel-stage">
+                <div class="stage-header">
+                    <div>
+                        <span class="stage-kicker">CRONOGRAMA</span>
+                        <h3>Diagrama de Gantt</h3>
+                    </div>
                     <div id="controles-debug" class="debug-controls" style="display: none;">
-                        <button id="btn-retroceder-paso" class="btn-secondary">Retroceder</button>
-                        <button id="btn-siguiente-paso" class="btn-primary-small">Siguiente</button>
+                        <button id="btn-retroceder-paso" class="btn-outline">Anterior</button>
+                        <button id="btn-siguiente-paso" class="btn-solid-sm">Siguiente Paso</button>
                     </div>
                 </div>
-                
-                <div id="consola-debug" class="console-box glass-inset" style="display: none;">
+
+                <div id="consola-debug" class="console-strip" style="display: none;">
                     > Esperando inicio...
                 </div>
 
                 <div id="gantt-container" class="gantt-wrapper">
                     <div class="empty-state">
-                        <p>Los resultados del diagrama aparecerán aquí.</p>
+                        <p>Configura los procesos y presiona <strong>Ejecutar Simulación</strong> para generar el diagrama.</p>
                     </div>
                 </div>
             </div>
 
-            <div class="card-result glass-panel">
-                <h3>Estadísticas</h3>
-                <div class="tabla-stats-wrapper">
-                    <table id="tabla-estadisticas" class="table-stats">
+            <div class="panel panel-stage">
+                <div class="stage-header">
+                    <div>
+                        <span class="stage-kicker">MÉTRICAS</span>
+                        <h3>Tiempos de Retorno y Espera</h3>
+                    </div>
+                </div>
+                <div class="table-frame">
+                    <table id="tabla-estadisticas" class="data-table stats-table">
                         <thead>
                             <tr>
                                 <th>Proceso</th>
@@ -146,9 +522,7 @@
                                 <th>T. Espera (Tesp)</th>
                             </tr>
                         </thead>
-                        <tbody>
-                            <!-- Generado dinámicamente -->
-                        </tbody>
+                        <tbody></tbody>
                         <tfoot>
                             <tr class="tfoot-promedios">
                                 <th>Promedios Globales</th>
@@ -161,8 +535,964 @@
             </div>
         </section>
     </main>
+
+    <!-- ================================================================ -->
+    <!-- MÓDULO 02: BLOQUEOS IRREVERSIBLES (4.1 BANQUERO / 4.2 GRAFOS)    -->
+    <!-- ================================================================ -->
+    <main class="layout-stack" id="vista-bloqueos" style="display: none;">
+        <!-- Barra superior de control rápido -->
+        <section class="panel dir-toolbar">
+            <div class="dir-toolbar-group">
+                <span class="toolbar-kicker">EJEMPLOS</span>
+                <div id="blq-presets-grid" class="preset-inline-list"></div>
+            </div>
+
+            <div class="dir-toolbar-group dir-toolbar-right">
+                <label class="toggle-row toolbar-toggle">
+                    <input type="checkbox" id="modo-debug-blq">
+                    <span class="toggle-track"><span class="toggle-thumb"></span></span>
+                    <span class="toggle-label">Paso a Paso</span>
+                </label>
+
+                <button id="btn-simular-blq" class="btn-execute btn-execute-inline">
+                    <span>Verificar Estado Seguro</span>
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>
+                </button>
+            </div>
+        </section>
+
+        <!-- ================= 4.1 ENTRADA: ALGORITMO DEL BANQUERO ================= -->
+        <section id="blq-input-banquero" class="blq-input-stack">
+            <div class="panel sheet-card">
+                <div class="blq-compact-bar">
+                    <div class="sheet-title-wrap">
+                        <span class="panel-title">Recursos Existentes del Sistema</span>
+                        <span class="sheet-count" id="count-blq-proc">5 proc.</span>
+                        <span class="sheet-count" id="count-blq-rec">3 rec.</span>
+                    </div>
+                    <div class="blq-dim-controls">
+                        <div class="blq-dim-group">
+                            <span class="blq-dim-label">Procesos</span>
+                            <button type="button" class="btn-sheet btn-sheet-add" id="btn-blq-add-proc">+ P</button>
+                            <button type="button" class="btn-sheet btn-sheet-clear" id="btn-blq-del-proc">− P</button>
+                        </div>
+                        <div class="blq-dim-group">
+                            <span class="blq-dim-label">Recursos</span>
+                            <button type="button" class="btn-sheet btn-sheet-add" id="btn-blq-add-rec">+ R</button>
+                            <button type="button" class="btn-sheet btn-sheet-clear" id="btn-blq-del-rec">− R</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="sheet-body">
+                    <table id="blq-tabla-existentes" class="sheet-table">
+                        <thead></thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="blq-matrix-grid">
+                <div class="panel sheet-card">
+                    <div class="sheet-header">
+                        <span class="panel-title">Matriz de Asignación</span>
+                        <span class="seq-input-hint">Soporta Ctrl+V</span>
+                    </div>
+                    <div class="sheet-body">
+                        <table id="blq-tabla-asignacion" class="sheet-table">
+                            <thead></thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="panel sheet-card">
+                    <div class="sheet-header">
+                        <span class="panel-title">Matriz Máximo Requerido</span>
+                        <span class="seq-input-hint">Soporta Ctrl+V</span>
+                    </div>
+                    <div class="sheet-body">
+                        <table id="blq-tabla-maximo" class="sheet-table">
+                            <thead></thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= 4.1 RESULTADOS: BANQUERO ================= -->
+        <section id="blq-stage-banquero" class="blq-input-stack">
+            <div class="panel panel-stage">
+                <div class="stage-header">
+                    <div>
+                        <span class="stage-kicker">4.1 EVASIÓN DE BLOQUEOS · ALGORITMO DEL BANQUERO</span>
+                        <h3>Matriz de Necesidad y Secuencia de Atención</h3>
+                    </div>
+
+                    <div id="controles-debug-banquero" class="debug-controls" style="display: none;">
+                        <button id="btn-blq-b-retroceder" class="btn-outline">Anterior</button>
+                        <button id="btn-blq-b-siguiente" class="btn-solid-sm">Siguiente Paso</button>
+                    </div>
+                </div>
+
+                <div id="consola-debug-banquero" class="console-strip" style="display: none;">
+                    > Listo para iniciar el algoritmo del Banquero...
+                </div>
+
+                <div id="blq-veredicto-banquero" class="verdict-banner" style="display: none;"></div>
+
+                <div id="blq-disp-strip" class="blq-disp-strip"></div>
+
+                <div id="blq-need-container"></div>
+
+                <div id="blq-banquero-steps" class="banker-steps-grid"></div>
+            </div>
+        </section>
+
+        <!-- ================= 4.2 ENTRADA: GRAFO RAG ================= -->
+        <section id="blq-input-grafo" class="blq-input-stack" style="display: none;">
+            <div class="panel sheet-card">
+                <div class="blq-compact-bar">
+                    <div class="sheet-title-wrap">
+                        <span class="panel-title">Instancias por Recurso (Nodos Caja)</span>
+                        <span class="sheet-count" id="count-grafo-proc">4 proc.</span>
+                        <span class="sheet-count" id="count-grafo-rec">3 rec.</span>
+                    </div>
+                    <div class="blq-dim-controls">
+                        <div class="blq-dim-group">
+                            <span class="blq-dim-label">Procesos</span>
+                            <button type="button" class="btn-sheet btn-sheet-add" id="btn-grafo-add-proc">+ P</button>
+                            <button type="button" class="btn-sheet btn-sheet-clear" id="btn-grafo-del-proc">− P</button>
+                        </div>
+                        <div class="blq-dim-group">
+                            <span class="blq-dim-label">Recursos</span>
+                            <button type="button" class="btn-sheet btn-sheet-add" id="btn-grafo-add-rec">+ R</button>
+                            <button type="button" class="btn-sheet btn-sheet-clear" id="btn-grafo-del-rec">− R</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="sheet-body">
+                    <table id="blq-grafo-instancias" class="sheet-table">
+                        <thead></thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="blq-matrix-grid">
+                <div class="panel sheet-card">
+                    <div class="sheet-header">
+                        <span class="panel-title">Aristas de Asignación (Recurso → Proceso)</span>
+                    </div>
+                    <div class="sheet-body">
+                        <table id="blq-grafo-asignacion" class="sheet-table">
+                            <thead></thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="panel sheet-card">
+                    <div class="sheet-header">
+                        <span class="panel-title">Aristas de Solicitud (Proceso → Recurso)</span>
+                    </div>
+                    <div class="sheet-body">
+                        <table id="blq-grafo-solicitud" class="sheet-table">
+                            <thead></thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= 4.2 RESULTADOS: REDUCCIÓN DE GRAFOS ================= -->
+        <section id="blq-stage-grafo" class="blq-input-stack" style="display: none;">
+            <div class="panel panel-stage">
+                <div class="stage-header">
+                    <div>
+                        <span class="stage-kicker">4.2 DETECCIÓN DE BLOQUEOS · REDUCCIÓN DE GRAFOS</span>
+                        <h3>Grafo de Asignación de Recursos (RAG)</h3>
+                    </div>
+
+                    <div class="stage-header-right">
+                        <div class="mem-legend" aria-label="Leyenda del grafo RAG">
+                            <span class="legend-item">
+                                <i class="swatch swatch-rag-asig"></i> Asignación (R → P)
+                            </span>
+                            <span class="legend-item">
+                                <i class="swatch swatch-rag-req"></i> Solicitud (P → R)
+                            </span>
+                            <span class="legend-item">
+                                <i class="swatch swatch-rag-dead"></i> Interbloqueo
+                            </span>
+                        </div>
+
+                        <div id="controles-debug-grafo" class="debug-controls" style="display: none;">
+                            <button id="btn-blq-g-retroceder" class="btn-outline">Anterior</button>
+                            <button id="btn-blq-g-siguiente" class="btn-solid-sm">Siguiente Paso</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="consola-debug-grafo" class="console-strip" style="display: none;">
+                    > Listo para reducir el grafo paso a paso...
+                </div>
+
+                <div id="blq-veredicto-grafo" class="verdict-banner" style="display: none;"></div>
+
+                <div id="blq-grafo-steps" class="rag-steps-grid"></div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ================================================================ -->
+    <!-- MÓDULO 02: COLOCACIÓN DE MEMORIA                                 -->
+    <!-- ================================================================ -->
+    <main class="layout-main" id="vista-memoria" style="display: none;">
+        <aside class="sidebar">
+            <div class="panel">
+                <div class="panel-header">
+                    <span class="panel-title">Ejemplos Resueltos</span>
+                </div>
+                <div class="panel-body">
+                    <div class="preset-grid">
+                        <button type="button" class="btn-preset" data-preset="5.1.1">
+                            <strong>Ej. 5.1.1</strong>
+                            <span>8 huecos · 3 req.</span>
+                        </button>
+                        <button type="button" class="btn-preset active" data-preset="5.1.2">
+                            <strong>Ej. 5.1.2</strong>
+                            <span>5 huecos · 5 seg.</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel panel-compact">
+                <label class="orb-switch-row" for="modo-dinamico-memoria">
+                    <span class="toggle-label">Particiones dinámicas:</span>
+                    <input type="checkbox" id="modo-dinamico-memoria" class="orb-switch-input">
+                    <span class="orb-switch" aria-hidden="true">
+                        <span class="orb-dot orb-left"></span>
+                        <span class="orb-dot orb-right"></span>
+                    </span>
+                </label>
+            </div>
+
+            <div class="panel">
+                <div class="panel-header">
+                    <span class="panel-title">Huecos Libres de Memoria</span>
+                    <span class="panel-unit" id="badge-unidad-huecos">Kb</span>
+                </div>
+                <div class="panel-body">
+                    <div class="form-row">
+                        <label for="num-huecos">Cantidad de Huecos</label>
+                        <input type="number" id="num-huecos" value="5" min="1" max="20" class="input-mono">
+                    </div>
+                    <div class="form-row">
+                        <label for="unidad-memoria">Unidad de Medida</label>
+                        <select id="unidad-memoria" class="select-inline">
+                            <option value="Kb" selected>Kb</option>
+                            <option value="Mb">Mb</option>
+                            <option value="B">Bytes</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="subtable-wrap">
+                    <table id="tabla-huecos" class="data-table compact-table">
+                        <thead>
+                            <tr>
+                                <th>Hueco</th>
+                                <th>Capacidad</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-header">
+                    <span class="panel-title">Segmentos / Requerimientos</span>
+                    <span class="panel-unit" id="badge-unidad-reqs">Kb</span>
+                </div>
+                <div class="panel-body">
+                    <div class="form-row">
+                        <label for="num-reqs">Cantidad de Segmentos</label>
+                        <input type="number" id="num-reqs" value="5" min="1" max="20" class="input-mono">
+                    </div>
+                </div>
+                <div class="subtable-wrap">
+                    <table id="tabla-reqs" class="data-table compact-table">
+                        <thead>
+                            <tr>
+                                <th>Req</th>
+                                <th>Tamaño</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="panel panel-compact">
+                <label class="toggle-row">
+                    <input type="checkbox" id="modo-debug-memoria">
+                    <span class="toggle-track"><span class="toggle-thumb"></span></span>
+                    <span class="toggle-label">Modo Paso a Paso</span>
+                </label>
+            </div>
+
+            <button id="btn-simular-memoria" class="btn-execute">
+                <span>Simular Colocación</span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>
+            </button>
+        </aside>
+
+        <section class="content-area">
+            <div class="panel panel-stage">
+                <div class="stage-header">
+                    <div>
+                        <span class="stage-kicker">MAPA DE ASIGNACIÓN</span>
+                        <h3>Distribución en Huecos de Memoria</h3>
+                    </div>
+
+                    <div class="stage-header-right">
+                        <div class="mem-legend" aria-label="Leyenda de colores">
+                            <span class="legend-item">
+                                <i class="swatch swatch-used"></i> Utilizado
+                            </span>
+                            <span class="legend-item">
+                                <i class="swatch swatch-frag"></i> Frag. Interna
+                            </span>
+                            <span class="legend-item" id="legend-reused" style="display: none;">
+                                <i class="swatch swatch-reused"></i> Sobrante reutilizado
+                            </span>
+                            <span class="legend-item">
+                                <i class="swatch swatch-free"></i> Libre
+                            </span>
+                        </div>
+
+                        <div id="controles-debug-memoria" class="debug-controls" style="display: none;">
+                            <button id="btn-mem-retroceder" class="btn-outline">Anterior</button>
+                            <button id="btn-mem-siguiente" class="btn-solid-sm">Siguiente Paso</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="reqs-ribbon" class="reqs-ribbon" style="display: none;"></div>
+
+                <div id="consola-debug-memoria" class="console-strip" style="display: none;">
+                    > Listo para iniciar paso a paso...
+                </div>
+
+                <div id="memoria-container" class="memoria-board">
+                    <div class="empty-state">
+                        <p>Selecciona un ejemplo resuelto o ingresa huecos y segmentos, luego presiona <strong>Simular Colocación</strong>.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel panel-stage">
+                <div class="stage-header">
+                    <div>
+                        <span class="stage-kicker">EVALUACIÓN Y FRAGMENTACIÓN</span>
+                        <h3>Comparativa de Aprovechamiento</h3>
+                    </div>
+                </div>
+
+                <div id="veredicto-memoria" class="verdict-banner" style="display: none;"></div>
+
+                <div class="table-frame">
+                    <table id="tabla-stats-memoria" class="data-table stats-table">
+                        <thead>
+                            <tr>
+                                <th>Algoritmo</th>
+                                <th>Asignados</th>
+                                <th>No Asignados</th>
+                                <th title="Suma de los espacios sobrantes dentro de los huecos ocupados">Frag. Interna</th>
+                                <th title="Suma de los huecos libres que no fueron utilizados">Frag. Externa</th>
+                                <th title="Frag. Interna + Frag. Externa">Frag. Total</th>
+                                <th>Uso de Memoria</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ================================================================ -->
+    <!-- MÓDULO 03: DIRECCIONAMIENTO (TABLAS DIRECTAS TIPO HOJA DE CÁLCULO) -->
+    <!-- ================================================================ -->
+    <main class="layout-stack" id="vista-direccionamiento" style="display: none;">
+        <!-- Barra superior de control rápido -->
+        <section class="panel dir-toolbar">
+            <div class="dir-toolbar-group">
+                <span class="toolbar-kicker">EJEMPLOS</span>
+                <div id="dir-presets-grid" class="preset-inline-list"></div>
+            </div>
+
+            <div class="dir-toolbar-group dir-toolbar-right">
+                <div id="panel-tam-pagina" class="toolbar-param">
+                    <label for="dir-tam-pagina">Tamaño Página:</label>
+                    <div class="param-unit-wrap">
+                        <input type="number" id="dir-tam-pagina" value="64" min="1" class="input-mono">
+                        <span>B</span>
+                    </div>
+                </div>
+
+                <label class="toggle-row toolbar-toggle">
+                    <input type="checkbox" id="modo-debug-dir">
+                    <span class="toggle-track"><span class="toggle-thumb"></span></span>
+                    <span class="toggle-label">Paso a Paso</span>
+                </label>
+
+                <button id="btn-simular-dir" class="btn-execute btn-execute-inline">
+                    <span>Traducir Direcciones</span>
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>
+                </button>
+            </div>
+        </section>
+
+        <!-- Entrada directa por tablas editables (con Ctrl+V masivo y resaltado en vivo) -->
+        <section id="dir-tables-section" class="dir-tables-grid">
+            <!-- TABLA DE SEGMENTOS (visible en SEG y PAGSEG) -->
+            <div class="panel sheet-card" id="panel-tabla-segmentos" style="display: none;">
+                <div class="sheet-header">
+                    <div class="sheet-title-wrap">
+                        <span class="panel-title">Tabla de Segmentos</span>
+                        <span class="sheet-count" id="count-segs">0</span>
+                    </div>
+                    <div class="sheet-actions">
+                        <button type="button" class="btn-sheet" data-toggle-paste="paste-box-segs" title="Pegar tabla desde Excel, Word o texto">Pegar</button>
+                        <button type="button" class="btn-sheet btn-sheet-add" id="btn-add-seg">+ Fila</button>
+                        <button type="button" class="btn-sheet btn-sheet-clear" id="btn-clear-seg" title="Limpiar tabla">Limpiar</button>
+                    </div>
+                </div>
+                <div class="sheet-paste-drawer" id="paste-box-segs" style="display: none;">
+                    <textarea id="paste-input-segs" rows="4" placeholder="Pega filas (Seg  Base  Longitud), ej:&#10;0	534	440&#10;1	230	50"></textarea>
+                    <div class="sheet-paste-footer">
+                        <span>También puedes presionar <strong>Ctrl+V</strong> directo en cualquier celda.</span>
+                        <button type="button" class="btn-solid-sm" id="btn-apply-paste-segs">Cargar Tabla</button>
+                    </div>
+                </div>
+                <div class="sheet-body">
+                    <table id="dir-tabla-segmentos" class="sheet-table">
+                        <thead>
+                            <tr>
+                                <th>N° Seg</th>
+                                <th>Base</th>
+                                <th>Longitud</th>
+                                <th class="col-del"></th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- TABLA DE PÁGINAS (visible en PAG y PAGSEG) -->
+            <div class="panel sheet-card" id="panel-tabla-paginas">
+                <div class="sheet-header">
+                    <div class="sheet-title-wrap">
+                        <span class="panel-title">Tabla de Páginas</span>
+                        <span class="sheet-count" id="count-pags">0</span>
+                    </div>
+                    <div class="sheet-actions">
+                        <button type="button" class="btn-sheet" data-toggle-paste="paste-box-pags" title="Pegar tabla desde Excel, Word o texto">Pegar</button>
+                        <button type="button" class="btn-sheet btn-sheet-add" id="btn-add-pag">+ Fila</button>
+                        <button type="button" class="btn-sheet btn-sheet-clear" id="btn-clear-pag" title="Limpiar tabla">Limpiar</button>
+                    </div>
+                </div>
+                <div class="sheet-paste-drawer" id="paste-box-pags" style="display: none;">
+                    <textarea id="paste-input-pags" rows="4" placeholder="Pega filas (Página  Marco) o solo la columna de marcos, ej:&#10;0	520&#10;1	430"></textarea>
+                    <div class="sheet-paste-footer">
+                        <span>También puedes presionar <strong>Ctrl+V</strong> directo en cualquier celda.</span>
+                        <button type="button" class="btn-solid-sm" id="btn-apply-paste-pags">Cargar Tabla</button>
+                    </div>
+                </div>
+                <div class="sheet-body">
+                    <table id="dir-tabla-paginas" class="sheet-table">
+                        <thead>
+                            <tr>
+                                <th>Página</th>
+                                <th>Marco</th>
+                                <th class="col-del"></th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- TABLA DE DIRECCIONES LÓGICAS -->
+            <div class="panel sheet-card" id="panel-tabla-consultas">
+                <div class="sheet-header">
+                    <div class="sheet-title-wrap">
+                        <span class="panel-title">Direcciones Lógicas</span>
+                        <span class="sheet-count" id="count-dirs">0</span>
+                    </div>
+                    <div class="sheet-actions">
+                        <button type="button" class="btn-sheet" data-toggle-paste="paste-box-dirs" title="Pegar lista de direcciones de golpe">Pegar</button>
+                        <button type="button" class="btn-sheet btn-sheet-add" id="btn-add-dir">+ Fila</button>
+                        <button type="button" class="btn-sheet btn-sheet-clear" id="btn-clear-dir" title="Limpiar direcciones">Limpiar</button>
+                    </div>
+                </div>
+                <div class="sheet-paste-drawer" id="paste-box-dirs" style="display: none;">
+                    <textarea id="paste-input-dirs" rows="3" placeholder="Pega todas las direcciones juntas, ej: 252, 62, 125, (2, 265)"></textarea>
+                    <div class="sheet-paste-footer">
+                        <span>Acepta lista separada por comas, líneas o tabla de Excel.</span>
+                        <button type="button" class="btn-solid-sm" id="btn-apply-paste-dirs">Cargar Lista</button>
+                    </div>
+                </div>
+                <div class="sheet-body">
+                    <table id="dir-tabla-consultas" class="sheet-table">
+                        <thead id="dir-thead-consultas">
+                            <tr>
+                                <th class="col-inc">Inc.</th>
+                                <th>Dirección Lógica</th>
+                                <th class="col-del"></th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Escenario de Traducción MMU -->
+        <section class="panel panel-stage">
+            <div class="stage-header">
+                <div>
+                    <span class="stage-kicker">UNIDAD DE GESTIÓN DE MEMORIA (MMU)</span>
+                    <h3 id="dir-stage-title">5.2 Traducción por Paginación de Memoria</h3>
+                </div>
+
+                <div class="stage-header-right">
+                    <div class="mem-legend" aria-label="Leyenda de estado">
+                        <span class="legend-item">
+                            <i class="swatch swatch-used"></i> Traducción válida
+                        </span>
+                        <span class="legend-item">
+                            <i class="swatch swatch-frag"></i> Error / Fuera de límite
+                        </span>
+                    </div>
+
+                    <div id="controles-debug-dir" class="debug-controls" style="display: none;">
+                        <button id="btn-dir-retroceder" class="btn-outline">Anterior</button>
+                        <button id="btn-dir-siguiente" class="btn-solid-sm">Siguiente Paso</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="dir-formula-bar" class="formula-bar"></div>
+
+            <div id="consola-debug-dir" class="console-strip" style="display: none;">
+                > Listo para iniciar traducción paso a paso...
+            </div>
+
+            <div id="dir-cards-container" class="dir-cards-grid">
+                <div class="empty-state">
+                    <p>Edita o pega los datos directamente en las tablas y presiona <strong>Traducir Direcciones</strong>.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Tabla resumen de resultados -->
+        <section class="panel panel-stage">
+            <div class="stage-header">
+                <div>
+                    <span class="stage-kicker">RESUMEN DE TRADUCCIÓN</span>
+                    <h3>Direcciones Lógicas vs. Físicas</h3>
+                </div>
+            </div>
+
+            <div class="table-frame">
+                <table id="tabla-resumen-dir" class="data-table stats-table">
+                    <thead>
+                        <tr>
+                            <th>Inciso</th>
+                            <th>Dir. Lógica</th>
+                            <th>Descomposición</th>
+                            <th>Validación / Tabla</th>
+                            <th>Cálculo</th>
+                            <th>Dir. Física</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <!-- ================================================================ -->
+    <!-- MÓDULO 04: SUSTITUCIÓN DE MEMORIA (FIFO / OPT / LRU / LFU / RELOJ) -->
+    <!-- ================================================================ -->
+    <main class="layout-stack" id="vista-sustitucion" style="display: none;">
+        <!-- Barra superior de control rápido -->
+        <section class="panel dir-toolbar">
+            <div class="dir-toolbar-group">
+                <span class="toolbar-kicker">EJEMPLOS</span>
+                <div id="sust-presets-grid" class="preset-inline-list">
+                    <button type="button" class="btn-preset-inline" data-sust-preset="5.5.1">
+                        <strong>Ej. 5.5.1</strong>
+                        <span>Tabla · 3 marcos</span>
+                    </button>
+                    <button type="button" class="btn-preset-inline active" data-sust-preset="5.5.2">
+                        <strong>Ej. 5.5.2</strong>
+                        <span>5 marcos · 13 ref.</span>
+                    </button>
+                    <button type="button" class="btn-preset-inline" data-sust-preset="5.5.3">
+                        <strong>Ej. 5.5.3</strong>
+                        <span>3 marcos · 23 ref.</span>
+                    </button>
+                    <button type="button" class="btn-preset-inline" data-sust-preset="NUR">
+                        <strong>Ej. NUR</strong>
+                        <span>3 marcos · R/M + /</span>
+                    </button>
+                    <button type="button" class="btn-preset-inline" data-sust-preset="RELOJ">
+                        <strong>Ej. Reloj</strong>
+                        <span>3 marcos · 28 ref.</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="dir-toolbar-group dir-toolbar-right">
+                <div class="mode-mini-switch" role="tablist" aria-label="Modo de entrada">
+                    <button type="button" class="mode-mini-btn active" data-sust-mode="secuencia">Secuencia</button>
+                    <button type="button" class="mode-mini-btn" data-sust-mode="tabla">Tabla de Tiempos</button>
+                </div>
+
+                <div class="toolbar-param">
+                    <label for="sust-num-marcos">Marcos:</label>
+                    <input type="number" id="sust-num-marcos" value="5" min="1" max="10" class="input-mono" style="width: 66px;">
+                </div>
+
+                <label class="toggle-row toolbar-toggle">
+                    <input type="checkbox" id="modo-debug-sust">
+                    <span class="toggle-track"><span class="toggle-thumb"></span></span>
+                    <span class="toggle-label">Paso a Paso</span>
+                </label>
+
+                <button id="btn-simular-sust" class="btn-execute btn-execute-inline">
+                    <span>Simular Sustitución</span>
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>
+                </button>
+            </div>
+        </section>
+
+        <!-- Panel de Entrada (Secuencia directa O Tabla de Tiempos editable) -->
+        <section id="sust-input-section">
+            <!-- MODO SECUENCIA -->
+            <div class="panel sheet-card" id="panel-sust-secuencia">
+                <div class="sheet-header">
+                    <div class="sheet-title-wrap">
+                        <span class="panel-title">Secuencia de Referencias de Páginas</span>
+                        <span class="sheet-count" id="count-sust-refs">0 ref.</span>
+                    </div>
+                    <div class="sheet-actions">
+                        <button type="button" class="btn-sheet btn-sheet-mod" id="btn-insert-mod" title="Marcar página como modificada (M = 1 en NUR)">+ Mod (*)</button>
+                        <button type="button" class="btn-sheet btn-sheet-reset" id="btn-insert-reset" title="Insertar columna roja de reinicio de bit R (R → 0 en NUR)">+ Reset R (/)</button>
+                        <button type="button" class="btn-sheet btn-sheet-clear" id="btn-clear-sust-seq">Limpiar</button>
+                    </div>
+                </div>
+                <div class="seq-input-body">
+                    <input type="text" id="sust-secuencia-input" class="seq-text-input" value="1, 2, 3, 4, 1, 2, 5, 6, 1, 3, 1, 2, 5" placeholder="Ej: 1, 2, 3*, /, 4, 5, 1*, 5, 2*, /, 4, 5, 4*, 1">
+                    <span class="seq-input-hint">Separa por coma o espacio. Para <strong>NUR</strong>: agrega <code>*</code> para forzar <strong>M=1</strong> (ej: <code>3*</code>) e inserta <code>/</code> donde quieras reiniciar <strong>R→0</strong> (columna roja). Presiona <strong>Enter</strong> para simular.</span>
+                </div>
+            </div>
+
+            <!-- MODO TABLA DE TIEMPOS (Ej. 5.5.1) -->
+            <div class="panel sheet-card" id="panel-sust-tabla" style="display: none;">
+                <div class="sheet-header">
+                    <div class="sheet-title-wrap">
+                        <span class="panel-title">Tabla de Tiempos y Bits de Página</span>
+                        <span class="sheet-count" id="count-sust-tabla">0</span>
+                    </div>
+                    <div class="sheet-actions">
+                        <button type="button" class="btn-sheet" data-toggle-paste="paste-box-sust" title="Pegar tabla desde Excel, Word o texto">Pegar</button>
+                        <button type="button" class="btn-sheet btn-sheet-add" id="btn-add-sust-row">+ Fila</button>
+                        <button type="button" class="btn-sheet btn-sheet-clear" id="btn-clear-sust-tabla">Limpiar</button>
+                    </div>
+                </div>
+                <div class="sheet-paste-drawer" id="paste-box-sust" style="display: none;">
+                    <textarea id="paste-input-sust" rows="4" placeholder="Pega filas (Página  CargaInicial  ÚltimaRef  BitR  BitM), ej:&#10;0	120	250	1	0&#10;1	155	210	0	0"></textarea>
+                    <div class="sheet-paste-footer">
+                        <span>También puedes presionar <strong>Ctrl+V</strong> directo en cualquier celda.</span>
+                        <button type="button" class="btn-solid-sm" id="btn-apply-paste-sust">Cargar Tabla</button>
+                    </div>
+                </div>
+                <div class="sheet-body">
+                    <table id="sust-tabla-tiempos" class="sheet-table">
+                        <thead>
+                            <tr>
+                                <th>Página</th>
+                                <th>Carga Inicial</th>
+                                <th>Última Ref.</th>
+                                <th>Bit R</th>
+                                <th>Bit M</th>
+                                <th class="col-del"></th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+                <div id="sust-seq-derivada" class="derived-seq-bar"></div>
+            </div>
+        </section>
+
+        <!-- Escenario Principal: Matrices de Sustitución + Diagrama de Reloj -->
+        <section class="panel panel-stage">
+            <div class="stage-header">
+                <div>
+                    <span class="stage-kicker">5.5 SUSTITUCIÓN DE MEMORIA VIRTUAL</span>
+                    <h3 id="sust-stage-title">Evolución de Marcos y Fallos de Página</h3>
+                </div>
+
+                <div class="stage-header-right">
+                    <div class="mem-legend" aria-label="Leyenda de sustitución">
+                        <span class="legend-item">
+                            <i class="swatch swatch-used"></i> Acierto (Hit)
+                        </span>
+                        <span class="legend-item">
+                            <i class="swatch swatch-frag"></i> Fallo de Página (X)
+                        </span>
+                        <span class="legend-item">
+                            <i class="swatch swatch-cand"></i> Próx. Candidato
+                        </span>
+                        <span class="legend-item">
+                            <i class="swatch swatch-reset-r"></i> Reset R→0 (NUR)
+                        </span>
+                    </div>
+
+                    <div id="controles-debug-sust" class="debug-controls" style="display: none;">
+                        <button id="btn-sust-retroceder" class="btn-outline">Anterior</button>
+                        <button id="btn-sust-siguiente" class="btn-solid-sm">Siguiente Paso</button>
+                        <button id="btn-sust-salto-ref" class="btn-outline" style="display: none;" title="Completar todos los giros de la referencia actual">Siguiente Ref.</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="consola-debug-sust" class="console-strip" style="display: none;">
+                > Listo para iniciar sustitución paso a paso...
+            </div>
+
+            <div id="sust-results-container" class="sust-boards-list">
+                <div class="empty-state">
+                    <p>Selecciona un ejemplo o ingresa los marcos y la secuencia, luego presiona <strong>Simular Sustitución</strong>.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Comparativa Global -->
+        <section class="panel panel-stage">
+            <div class="stage-header">
+                <div>
+                    <span class="stage-kicker">EVALUACIÓN DE RENDIMIENTO</span>
+                    <h3>Comparativa de Fallos de Página</h3>
+                </div>
+            </div>
+
+            <div id="veredicto-sust" class="verdict-banner" style="display: none;"></div>
+
+            <div class="table-frame">
+                <table id="tabla-stats-sust" class="data-table stats-table">
+                    <thead>
+                        <tr>
+                            <th>Algoritmo</th>
+                            <th>Fallos de Pág.</th>
+                            <th>Aciertos (Hits)</th>
+                            <th>Tasa de Fallos</th>
+                            <th>Tasa de Aciertos</th>
+                            <th>Candidato a Salir</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <!-- ================================================================ -->
+    <!-- MÓDULO 05: PLANIFICACIÓN DE DISCOS (7.1 E/S)                     -->
+    <!-- ================================================================ -->
+    <main class="layout-stack" id="vista-disco" style="display: none;">
+        <!-- Barra superior de control rápido -->
+        <section class="panel dir-toolbar">
+            <div class="dir-toolbar-group">
+                <span class="toolbar-kicker">EJEMPLOS</span>
+                <div id="disco-presets-grid" class="preset-inline-list">
+                    <button type="button" class="btn-preset-inline active" data-disco-preset="7.1.1">
+                        <strong>Ej. 7.1.1</strong>
+                        <span>200 pistas · Cab. 30 · 15 pet.</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="dir-toolbar-group dir-toolbar-right">
+                <div class="mode-mini-switch" role="tablist" aria-label="Dirección inicial del cabezal">
+                    <button type="button" class="mode-mini-btn active" data-disco-dir="up">↑ Ascendente (up)</button>
+                    <button type="button" class="mode-mini-btn" data-disco-dir="down">↓ Descendente (down)</button>
+                </div>
+
+                <label class="toggle-row toolbar-toggle">
+                    <input type="checkbox" id="modo-debug-disco">
+                    <span class="toggle-track"><span class="toggle-thumb"></span></span>
+                    <span class="toggle-label">Paso a Paso</span>
+                </label>
+
+                <button id="btn-simular-disco" class="btn-execute btn-execute-inline">
+                    <span>Simular Disco</span>
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>
+                </button>
+            </div>
+        </section>
+
+        <!-- Panel de Parámetros y Cola de Peticiones (o Lotes t1..tn para SCAN-N) -->
+        <section id="disco-input-section">
+            <div class="panel sheet-card">
+                <div class="sheet-header">
+                    <div class="sheet-title-wrap">
+                        <span class="panel-title" id="disco-panel-title">Parámetros del Disco y Cola de Peticiones</span>
+                        <span class="sheet-count" id="count-disco-reqs">15 pet.</span>
+                    </div>
+                    <div class="sheet-actions" id="disco-actions-cola">
+                        <button type="button" class="btn-sheet btn-sheet-clear" id="btn-clear-disco-reqs">Limpiar Cola</button>
+                    </div>
+                    <div class="sheet-actions" id="disco-actions-lotes" style="display: none;">
+                        <button type="button" class="btn-sheet btn-sheet-add" id="btn-add-lote-disco">+ Lote (tn)</button>
+                        <button type="button" class="btn-sheet btn-sheet-clear" id="btn-clear-lotes-disco">Limpiar Lotes</button>
+                    </div>
+                </div>
+
+                <div class="disk-params-grid" id="disco-params-grid">
+                    <div class="disk-param-field">
+                        <label for="disco-total-pistas">Total de Pistas</label>
+                        <div class="disk-param-input-wrap">
+                            <input type="number" id="disco-total-pistas" value="200" min="10" max="10000" class="input-mono">
+                            <span class="disk-unit-tag" id="badge-rango-pistas">0–199</span>
+                        </div>
+                    </div>
+
+                    <div class="disk-param-field">
+                        <label for="disco-cabezal">Cabezal Inicial</label>
+                        <div class="disk-param-input-wrap">
+                            <input type="number" id="disco-cabezal" value="30" min="0" class="input-mono">
+                            <span class="disk-unit-tag">pista</span>
+                        </div>
+                    </div>
+
+                    <div class="disk-param-field">
+                        <label for="disco-ms-pista">Acceso entre Pistas</label>
+                        <div class="disk-param-input-wrap">
+                            <input type="number" id="disco-ms-pista" value="4" min="0" step="0.1" class="input-mono">
+                            <span class="disk-unit-tag">ms/pista</span>
+                        </div>
+                    </div>
+
+                    <div class="disk-param-field" id="field-disco-ret-cscan">
+                        <label for="disco-ms-retorno">Retorno (C-SCAN)</label>
+                        <div class="disk-param-input-wrap">
+                            <input type="number" id="disco-ms-retorno" value="8" min="0" step="0.1" class="input-mono">
+                            <span class="disk-unit-tag">ms</span>
+                        </div>
+                    </div>
+
+                    <div class="disk-param-field" id="field-disco-ret-clook">
+                        <label for="disco-ms-retorno-clook">Retorno (C-LOOK)</label>
+                        <div class="disk-param-input-wrap">
+                            <input type="number" id="disco-ms-retorno-clook" value="8" min="0" step="0.1" class="input-mono">
+                            <span class="disk-unit-tag">ms</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Cola única para los 6 algoritmos estándar -->
+                <div class="seq-input-body" id="disco-cola-unica-wrap">
+                    <input type="text" id="disco-peticiones-input" class="seq-text-input" value="52, 35, 46, 23, 90, 102, 13, 134, 20, 42, 100, 55, 70, 180, 150" placeholder="Ej: 52, 35, 46, 23, 90, 102, 13, 134, 20, 42, 100, 55, 70, 180, 150">
+                    <span class="seq-input-hint">Separa las pistas solicitadas por coma o espacio. Presiona <strong>Enter</strong> para graficar.</span>
+                </div>
+
+                <!-- Editor independiente por lotes t1, t2, ..., tn para SCAN-N -->
+                <div class="disk-batches-wrap" id="disco-lotes-wrap" style="display: none;">
+                    <div id="disco-lotes-list" class="disk-batches-editor"></div>
+                    <span class="seq-input-hint">Define libremente las pistas de cada lote (<strong>t1, t2, ..., tn</strong>) separadas por coma o espacio. Cada lote se dibuja con su propio color y continúa donde terminó el anterior.</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Escenario Principal: Gráficas de Movimiento del Cabezal -->
+        <section class="panel panel-stage">
+            <div class="stage-header">
+                <div>
+                    <span class="stage-kicker">7.1 SISTEMAS DE ENTRADA / SALIDA</span>
+                    <h3>Trayectoria del Cabezal de Lectura</h3>
+                </div>
+
+                <div class="stage-header-right">
+                    <div class="mem-legend" aria-label="Leyenda del diagrama de disco">
+                        <span class="legend-item">
+                            <i class="swatch swatch-disk-head"></i> Cabezal inicial
+                        </span>
+                        <span class="legend-item">
+                            <i class="swatch swatch-disk-line"></i> Desplazamiento
+                        </span>
+                        <span class="legend-item" id="legend-disk-jump">
+                            <i class="swatch swatch-disk-jump"></i> Retorno circular (C-SCAN / C-LOOK)
+                        </span>
+                    </div>
+
+                    <div id="controles-debug-disco" class="debug-controls" style="display: none;">
+                        <button id="btn-disco-retroceder" class="btn-outline">Anterior</button>
+                        <button id="btn-disco-siguiente" class="btn-solid-sm">Siguiente Paso</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="consola-debug-disco" class="console-strip" style="display: none;">
+                > Listo para iniciar el recorrido del cabezal paso a paso...
+            </div>
+
+            <div id="disco-results-container" class="disk-boards-grid">
+                <div class="empty-state" style="grid-column: 1 / -1;">
+                    <p>Configura los parámetros del disco y presiona <strong>Simular Disco</strong> para generar los gráficos.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Tabla Comparativa -->
+        <section class="panel panel-stage">
+            <div class="stage-header">
+                <div>
+                    <span class="stage-kicker">COMPARATIVA DE RENDIMIENTO</span>
+                    <h3>Desplazamientos y Tiempos de Acceso</h3>
+                </div>
+            </div>
+
+            <div id="veredicto-disco" class="verdict-banner" style="display: none;"></div>
+
+            <div class="table-frame">
+                <table id="tabla-stats-disco" class="data-table stats-table">
+                    <thead>
+                        <tr>
+                            <th>Algoritmo</th>
+                            <th>Desplazamiento</th>
+                            <th>Promedio / Pet.</th>
+                            <th>Tiempo de Acceso</th>
+                            <th>Tiempo Promedio</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
     <footer class="marca-personal">
-        <p>&copy; <strong>Edgar Perez</strong> | <span class="marca-brillante">ANDRADE CRAFT</span> Systems</p>
+        <p>&copy; <strong>Edgar Perez</strong> <span class="footer-sep">/</span> <span class="marca-craft">ANDRADE CRAFT</span> Systems</p>
     </footer>
 
     <script type="module" src="./src/main.js"></script>

@@ -2,7 +2,7 @@ export function simularFCFS(procesos, ctxt) {
     let gantt = [];
     let stats = [];
     let tiempoActual = 0;
-    
+
     let listos = [...procesos].sort((a, b) => a.tlleg !== b.tlleg ? a.tlleg - b.tlleg : a.id.localeCompare(b.id));
     let ultimoProcesoId = null;
 
@@ -10,10 +10,9 @@ export function simularFCFS(procesos, ctxt) {
         if (tiempoActual < p.tlleg) {
             gantt.push({ tipo: 'idle', duracion: p.tlleg - tiempoActual, inicio: tiempoActual, fin: p.tlleg, razon: "CPU inactiva" });
             tiempoActual = p.tlleg;
-            ultimoProcesoId = null; // Al estar inactiva, el siguiente proceso entra sin costo
+            ultimoProcesoId = null;
         }
 
-        // Cambio de contexto SOLO si pasamos de un proceso a OTRO distinto
         if (ultimoProcesoId !== null && ultimoProcesoId !== p.id && ctxt > 0) {
             let inicioCs = tiempoActual;
             tiempoActual += ctxt;
@@ -22,12 +21,11 @@ export function simularFCFS(procesos, ctxt) {
 
         let inicioProc = tiempoActual;
         tiempoActual += p.teje;
-        
+
         gantt.push({ tipo: 'proceso', id: p.id, color: p.color, duracion: p.teje, inicio: inicioProc, fin: tiempoActual, razon: `Se ejecuta ${p.id}`, esFinal: true });
 
-        // FÓRMULA UNIVERSAL
-        let tret = tiempoActual - p.tlleg; 
-        let tesp = tret - p.teje;          
+        let tret = tiempoActual - p.tlleg;
+        let tesp = tret - p.teje;
         stats.push({ id: p.id, tf: tiempoActual, tret, tesp });
 
         ultimoProcesoId = p.id;
@@ -49,9 +47,9 @@ export function simularSJF(procesos, ctxt) {
 
         if (disponibles.length > 0) {
             disponibles.sort((a, b) => {
-                if (a.teje !== b.teje) return a.teje - b.teje; 
-                if (a.tlleg !== b.tlleg) return a.tlleg - b.tlleg; 
-                return a.id.localeCompare(b.id); 
+                if (a.teje !== b.teje) return a.teje - b.teje;
+                if (a.tlleg !== b.tlleg) return a.tlleg - b.tlleg;
+                return a.id.localeCompare(b.id);
             });
 
             let p = disponibles[0];
@@ -67,8 +65,8 @@ export function simularSJF(procesos, ctxt) {
 
             gantt.push({ tipo: 'proceso', id: p.id, color: p.color, duracion: p.teje, inicio: inicioProc, fin: tiempoActual, razon: `Se ejecuta ${p.id}`, esFinal: true });
 
-            let tret = tiempoActual - p.tlleg; 
-            let tesp = tret - p.teje;          
+            let tret = tiempoActual - p.tlleg;
+            let tesp = tret - p.teje;
             stats.push({ id: p.id, tf: tiempoActual, tret, tesp });
 
             pendientes = pendientes.filter(x => x.id !== p.id);
@@ -97,9 +95,9 @@ export function simularPR(procesos, ctxt) {
 
         if (disponibles.length > 0) {
             disponibles.sort((a, b) => {
-                if (a.prio !== b.prio) return b.prio - a.prio; 
-                if (a.tlleg !== b.tlleg) return a.tlleg - b.tlleg; 
-                return a.id.localeCompare(b.id); 
+                if (a.prio !== b.prio) return b.prio - a.prio;
+                if (a.tlleg !== b.tlleg) return a.tlleg - b.tlleg;
+                return a.id.localeCompare(b.id);
             });
 
             let p = disponibles[0];
@@ -115,8 +113,8 @@ export function simularPR(procesos, ctxt) {
 
             gantt.push({ tipo: 'proceso', id: p.id, color: p.color, duracion: p.teje, inicio: inicioProc, fin: tiempoActual, razon: `Se ejecuta ${p.id}`, esFinal: true });
 
-            let tret = tiempoActual - p.tlleg; 
-            let tesp = tret - p.teje;          
+            let tret = tiempoActual - p.tlleg;
+            let tesp = tret - p.teje;
             stats.push({ id: p.id, tf: tiempoActual, tret, tesp });
 
             pendientes = pendientes.filter(x => x.id !== p.id);
@@ -136,14 +134,14 @@ export function simularRR(procesos, ctxt, quantum) {
     let gantt = [];
     let stats = [];
     let tiempoActual = 0;
-    
+
     let pendientes = procesos.map(p => ({ ...p, tejeRestante: p.teje }));
     pendientes.sort((a, b) => a.tlleg !== b.tlleg ? a.tlleg - b.tlleg : a.id.localeCompare(b.id));
 
     let cola = [];
     let indexLlegadas = 0;
     let ultimoProcesoId = null;
-    let procesoEnGuardado = null; // Mantiene el proceso desalojado hasta que termine el CS
+    let procesoEnGuardado = null;
 
     const encolarLlegadas = (hastaTiempo, estrictoMenor = false) => {
         while (indexLlegadas < pendientes.length) {
@@ -157,10 +155,7 @@ export function simularRR(procesos, ctxt, quantum) {
 
     encolarLlegadas(tiempoActual, false);
 
-    // El ciclo continúa si hay procesos en cola, por llegar, o uno esperando a ser guardado
     while (cola.length > 0 || indexLlegadas < pendientes.length || procesoEnGuardado !== null) {
-        
-        // Si la cola está vacía pero el proceso actual se desalojó a sí mismo sin nadie más esperando
         if (cola.length === 0 && procesoEnGuardado !== null) {
             cola.push(procesoEnGuardado);
             procesoEnGuardado = null;
@@ -174,27 +169,22 @@ export function simularRR(procesos, ctxt, quantum) {
             ultimoProcesoId = null;
         }
 
-        let p = cola.shift(); 
+        let p = cola.shift();
 
-        // GESTIÓN ESTRICTA DE CAMBIO DE CONTEXTO (CS)
         if (ultimoProcesoId !== null && ultimoProcesoId !== p.id && ctxt > 0) {
             let inicioCs = tiempoActual;
             tiempoActual += ctxt;
             gantt.push({ tipo: 'cs', duracion: ctxt, inicio: inicioCs, fin: tiempoActual, razon: `Cambio de Contexto` });
-            
-            // REGLA 1 Y 3: Los que llegaron DURANTE el CS (ej: C en el seg 7) entran primero
-            encolarLlegadas(tiempoActual, true); 
-            
-            // EL proceso anterior termina de guardar su contexto y entra a la cola (ej: A entra aquí)
+
+            encolarLlegadas(tiempoActual, true);
+
             if (procesoEnGuardado !== null) {
                 cola.push(procesoEnGuardado);
                 procesoEnGuardado = null;
             }
-            
-            // Los que llegaron EXACTAMENTE al final del CS (ej: D en el seg 8) entran después
+
             encolarLlegadas(tiempoActual, false);
         } else {
-            // Si no hubo CS pero había un proceso esperando guardado (ej: ctxt = 0)
             if (procesoEnGuardado !== null) {
                 cola.push(procesoEnGuardado);
                 procesoEnGuardado = null;
@@ -208,15 +198,13 @@ export function simularRR(procesos, ctxt, quantum) {
 
         let termino = p.tejeRestante === 0;
         gantt.push({
-             tipo: 'proceso', id: p.id, color: p.color, duracion: tiempoEjecucion,
-             inicio: inicioProc, fin: tiempoActual, razon: `Ejecuta ${p.id}`, esFinal: termino
+            tipo: 'proceso', id: p.id, color: p.color, duracion: tiempoEjecucion,
+            inicio: inicioProc, fin: tiempoActual, razon: `Ejecuta ${p.id}`, esFinal: termino
         });
 
-        // Encolamos a los que llegan justo cuando termina el quantum (ej: B en el seg 6)
         encolarLlegadas(tiempoActual, false);
 
         if (!termino) {
-            // REGLA 2: No se encola inmediatamente, se guarda en el "buffer" para el CS
             procesoEnGuardado = p;
         } else {
             let tret = tiempoActual - p.tlleg;
@@ -233,17 +221,17 @@ export function simularRR(procesos, ctxt, quantum) {
 export function simularMLQ(procesos, ctxt, quantums) {
     let gantt = [];
     let stats = [];
-    let globalTicket = 0; 
+    let globalTicket = 0;
 
     let procesosActivos = procesos.map(p => ({
         ...p,
         tejeRestante: p.teje,
-        tllegCola: p.tlleg, 
-        ticket: 0 
+        tllegCola: p.tlleg,
+        ticket: 0
     }));
 
     let numColas = quantums.length;
-    
+
     for (let q = 0; q < numColas; q++) {
         let quantum = quantums[q];
         let sobrantesSiguienteCola = [];
@@ -257,7 +245,7 @@ export function simularMLQ(procesos, ctxt, quantums) {
             if (a.ticket !== b.ticket) return a.ticket - b.ticket;
             return a.id.localeCompare(b.id);
         });
-        
+
         let tiempoQ = procesosActivos.length > 0 ? procesosActivos[0].tllegCola : 0;
         let cola = [];
         let indexLlegadas = 0;
@@ -275,16 +263,16 @@ export function simularMLQ(procesos, ctxt, quantums) {
         encolar(tiempoQ, false);
 
         while (cola.length > 0 || indexLlegadas < procesosActivos.length || procesoEnGuardadoMismaCola !== null) {
-            if(cola.length === 0 && procesoEnGuardadoMismaCola !== null){
+            if (cola.length === 0 && procesoEnGuardadoMismaCola !== null) {
                 cola.push(procesoEnGuardadoMismaCola);
                 procesoEnGuardadoMismaCola = null;
             }
-            if (cola.length === 0 ) {
+            if (cola.length === 0) {
                 let proximo = procesosActivos[indexLlegadas];
                 let inicioIdle = tiempoQ;
                 tiempoQ = proximo.tllegCola;
                 gantt.push({ tipo: 'idle', duracion: tiempoQ - inicioIdle, inicio: inicioIdle, fin: tiempoQ, colaExec: q + 1, razon: 'Inactiva' });
-                ultimoProcesoId = null; 
+                ultimoProcesoId = null;
                 encolar(tiempoQ, false);
             }
 
@@ -294,24 +282,24 @@ export function simularMLQ(procesos, ctxt, quantums) {
                 let inicioCs = tiempoQ;
                 tiempoQ += ctxt;
                 gantt.push({ tipo: 'cs', duracion: ctxt, inicio: inicioCs, fin: tiempoQ, colaExec: q + 1, razon: 'Cambio de contexto' });
-                encolar(tiempoQ, true); 
-                
-                if(procesoEnGuardadoMismaCola !== null){
+                encolar(tiempoQ, true);
+
+                if (procesoEnGuardadoMismaCola !== null) {
                     cola.push(procesoEnGuardadoMismaCola);
                     procesoEnGuardadoMismaCola = null;
                 }
 
-                if(procesoEnGuardadoSiguienteCola !== null){
+                if (procesoEnGuardadoSiguienteCola !== null) {
                     sobrantesSiguienteCola.push(procesoEnGuardadoSiguienteCola);
                     procesoEnGuardadoSiguienteCola = null;
                 }
                 encolar(tiempoQ, false);
             } else {
-                if(procesoEnGuardadoMismaCola !== null){
+                if (procesoEnGuardadoMismaCola !== null) {
                     cola.push(procesoEnGuardadoMismaCola);
                     procesoEnGuardadoMismaCola = null;
                 }
-                if(procesoEnGuardadoSiguienteCola !== null){
+                if (procesoEnGuardadoSiguienteCola !== null) {
                     sobrantesSiguienteCola.push(procesoEnGuardadoSiguienteCola);
                     procesoEnGuardadoSiguienteCola = null;
                 }
@@ -319,7 +307,7 @@ export function simularMLQ(procesos, ctxt, quantums) {
 
             let tiempoEjecucion = Math.min(p.tejeRestante, quantum);
             let inicioProc = tiempoQ;
-            
+
             tiempoQ += tiempoEjecucion;
             p.tejeRestante -= tiempoEjecucion;
 
@@ -328,7 +316,7 @@ export function simularMLQ(procesos, ctxt, quantums) {
 
             gantt.push({
                 tipo: 'proceso', id: p.id, color: p.color, duracion: tiempoEjecucion,
-                inicio: inicioProc, fin: tiempoQ, razon: termino ? `Termina Q${q+1}` : `Agota Quantum`, esFinal: termino, colaExec: q + 1
+                inicio: inicioProc, fin: tiempoQ, razon: termino ? `Termina Q${q + 1}` : `Agota Quantum`, esFinal: termino, colaExec: q + 1
             });
 
             encolar(tiempoQ, true);
@@ -338,20 +326,20 @@ export function simularMLQ(procesos, ctxt, quantums) {
                 let tesp = tret - p.teje;
                 stats.push({ id: p.id, tf: tiempoQ, tret, tesp });
             } else if (seQuedaEnMismaCola) {
-                p.tllegCola = tiempoQ; 
-                p.ticket = ++globalTicket; 
+                p.tllegCola = tiempoQ;
+                p.ticket = ++globalTicket;
                 procesoEnGuardadoMismaCola = p;
             } else {
                 p.tllegCola = tiempoQ;
-                p.ticket = ++globalTicket; 
+                p.ticket = ++globalTicket;
                 procesoEnGuardadoSiguienteCola = p;
             }
-            
+
             encolar(tiempoQ, false);
 
             ultimoProcesoId = p.id;
         }
-        if(procesoEnGuardadoSiguienteCola !== null){
+        if (procesoEnGuardadoSiguienteCola !== null) {
             sobrantesSiguienteCola.push(procesoEnGuardadoSiguienteCola);
             procesoEnGuardadoSiguienteCola = null;
         }
@@ -359,17 +347,16 @@ export function simularMLQ(procesos, ctxt, quantums) {
         if (procesosActivos.length === 0) break;
     }
 
-    // LA COLA FINAL FCFS
     if (procesosActivos.length > 0) {
         let qFCFS = numColas + 1;
         let ultimoProcesoId = null;
-        
+
         procesosActivos.sort((a, b) => {
             if (a.tllegCola !== b.tllegCola) return a.tllegCola - b.tllegCola;
             if (a.ticket !== b.ticket) return a.ticket - b.ticket;
             return a.id.localeCompare(b.id);
         });
-        
+
         let tiempoQ = procesosActivos.length > 0 ? procesosActivos[0].tllegCola : 0;
         let cola = [];
         let indexLlegadas = 0;
@@ -396,7 +383,7 @@ export function simularMLQ(procesos, ctxt, quantums) {
             }
 
             let p = cola.shift();
-            
+
             if (ultimoProcesoId !== null && ultimoProcesoId !== p.id && ctxt > 0) {
                 let inicioCs = tiempoQ;
                 tiempoQ += ctxt;
@@ -404,9 +391,9 @@ export function simularMLQ(procesos, ctxt, quantums) {
                 encolar(tiempoQ);
             }
 
-            let tiempoEjecucion = p.tejeRestante; 
+            let tiempoEjecucion = p.tejeRestante;
             let inicioProc = tiempoQ;
-            
+
             tiempoQ += tiempoEjecucion;
             p.tejeRestante = 0;
 
